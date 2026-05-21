@@ -27,7 +27,7 @@ CompileFlags:
     - "C:/EngineeringTools/STM32/arm-gnu-toolchain-15.2.rel1-mingw-w64-x86_64-arm-none-eabi/lib/gcc/arm-none-eabi/15.2.1/include"
 
 ---
-# 3. Modern C General / Desktop Projects
+# 3. Modern C Desktop Projects
 If:
   PathMatch: .*c_projects.*
 CompileFlags:
@@ -35,19 +35,34 @@ CompileFlags:
   Add:
     - "-std=gnu23"
     - "--target=x86_64-w64-mingw32"
+    - "-fgnuc-version=15"
     - "-fno-ms-compatibility"
     - "-fno-ms-extensions"
-    - "-isystem"
-    - "C:/Users/ah/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/lib/gcc/x86_64-w64-mingw32/15.2.0/include"
-    - "-isystem"
-    - "C:/Users/ah/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/lib/gcc/x86_64-w64-mingw32/15.2.0/include-fixed"
-    - "-isystem"
-    - "C:/Users/ah/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/x86_64-w64-mingw32/include"
+    
+---
+# 4. Modern C++ Desktop Projects
+If:
+  PathMatch: .*cpp_projects.*
+CompileFlags:
+  # Points directly to g++.exe so clangd pulls in libstdc++ headers natively
+  Compiler: "C:/Users/ah/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/g++.exe"
+  Add:
+    - "-std=gnu++23"
+    - "--target=x86_64-w64-mingw32"
+    - "-fgnuc-version=15"
+    - "-fno-ms-compatibility"
+    - "-fno-ms-extensions"
+    
+---
+# 5. Global Fallbacks (Language-Aware)
+# If a file doesn't match the folders above, these safely apply by language type
+If:
+  Language: c
+CompileFlags:
+  Add: [-std=c23]
 
 ---
-# 4. Standard Fallback (Catch-all)
 If:
-  PathExclude: [.*avr_projects.*, .*stm32_projects.*, .*c_projects.*]
+  Language: cpp
 CompileFlags:
-  Remove: [--target=*]
-  Add: [-std=c23]
+  Add: [-std=c++23]
